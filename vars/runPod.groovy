@@ -1,6 +1,7 @@
 def call(Map args, Closure body) {
   def cpus       = args.cpus ?: 4;
   def memory     = args.memory ?: "16Gi";
+  def arch       = args.arch ?: "amd64";
   def cpuType    = args.cpuType ?: [];
   def gpus       = args.gpus ?: 0;
   def gpuType    = args.gpuType;
@@ -16,7 +17,7 @@ def call(Map args, Closure body) {
   ]
   def spec = [
     'imagePullSecrets': [['name': 'registry-auth']],
-    'nodeSelector': [:],
+    'nodeSelector': ['kubernetes.io/arch': arch],
     'affinity': [
       'podAntiAffinity': [
         'requiredDuringSchedulingIgnoredDuringExecution': [[
