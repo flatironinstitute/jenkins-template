@@ -38,8 +38,7 @@ def call(Map args, Closure body) {
       'resources': [
         'limits': [
           'cpu': cpus,
-          'memory': memory,
-          'nvidia.com/gpu': gpus]],
+          'memory': memory]],
       'env': [[
         'name': 'PARALLEL',
         'value': cpus]],
@@ -60,9 +59,18 @@ def call(Map args, Closure body) {
   }
 
   if (gpus) {
-    spec['runtimeClassName'] = 'nvidia'
-    if (gpuType) {
-      spec['nodeSelector']['nvidia'] = gpuType
+    def res = spec['containers'][0]['resources']['limits']
+    if (gpuType in ['amd', 'mi210']) {
+      res['amd.com/gpu'] = gpus
+      if (gpuType != 'amd') {
+        spec['nodeSelector']['amdgpu'] = gpuType
+      }
+    } else {
+      res['nvidia.com/gpu'] = gpus
+      spec['runtimeClassName'] = 'nvidia'
+      if (gpuType && gpuType != 'nvidia') {
+        spec['nodeSelector']['nvidia'] = gpuType
+      }
     }
   }
 
